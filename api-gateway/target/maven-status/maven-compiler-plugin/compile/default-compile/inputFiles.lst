@@ -1,0 +1,6 @@
+C:\Users\User\Desktop\banking\api-gateway\src\main\java\com\api_gateway\ApiGatewayApplication.java
+C:\Users\User\Desktop\banking\api-gateway\src\main\java\com\api_gateway\config\GatewayConfig.java
+C:\Users\User\Desktop\banking\api-gateway\src\main\java\com\api_gateway\exception\GlobalExceptionHandler.java
+C:\Users\User\Desktop\banking\api-gateway\src\main\java\com\api_gateway\filter\AuthenticationFilter.java
+C:\Users\User\Desktop\banking\api-gateway\src\main\java\com\api_gateway\filter\LoggingFilter.java
+C:\Users\User\Desktop\banking\api-gateway\src\main\java\com\api_gateway\filter\RouteValidator.java

@@ -1,0 +1,160 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      # Global CORS configuration
+      globalcors:
+        corsConfigurations:
+          "[/**]":
+            allowedOrigins:
+              - "http://localhost:5173"
+              - "http://localhost:3000"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            exposedHeaders:
+              - Authorization
+            allowCredentials: true
+            maxAge: 3600
+
+      # Default filters applied to all routes
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+
+      # Route definitions
+      routes:
+        # Auth Service Routes
+        - id: auth-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - RewritePath=/api/auth/(?<segment>.*), /api/auth/${segment}
+
+        # User Service Routes - User endpoints
+        - id: user-service-users
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - RewritePath=/api/users/(?<segment>.*), /api/users/${segment}
+            - AuthenticationFilter
+
+        # User Service Routes - Admin endpoints
+        - id: user-service-admin
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/admin/**
+          filters:
+            - RewritePath=/api/admin/(?<segment>.*), /api/admin/${segment}
+            - AuthenticationFilter
+
+        # User Service Routes - Banker client endpoints
+        - id: user-service-banker-clients
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/banker/clients/**
+          filters:
+            - RewritePath=/api/banker/clients/(?<segment>.*), /api/banker/clients/${segment}
+            - AuthenticationFilter
+
+        # Transaction Service Routes - Account endpoints
+        - id: transaction-service-accounts
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/accounts/**
+          filters:
+            - RewritePath=/api/accounts/(?<segment>.*), /api/accounts/${segment}
+            - AuthenticationFilter
+
+        # Transaction Service Routes - Transaction endpoints
+        - id: transaction-service-transactions
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/transactions/**
+          filters:
+            - RewritePath=/api/transactions/(?<segment>.*), /api/transactions/${segment}
+            - AuthenticationFilter
+
+        # Transaction Service Routes - Card endpoints
+        - id: transaction-service-cards
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/cards/**
+          filters:
+            - RewritePath=/api/cards/(?<segment>.*), /api/cards/${segment}
+            - AuthenticationFilter
+
+        # Transaction Service Routes - Banker account management endpoints
+        - id: transaction-service-banker-accounts
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/banker/accounts/**
+          filters:
+            - RewritePath=/api/banker/accounts/(?<segment>.*), /api/banker/accounts/${segment}
+            - AuthenticationFilter
+
+        # Transaction Service Routes - Banker account-requests endpoints
+        - id: transaction-service-banker-account-requests
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/banker/account-requests/**
+          filters:
+            - RewritePath=/api/banker/account-requests/(?<segment>.*), /api/banker/account-requests/${segment}
+            - AuthenticationFilter
+
+        # Transaction Service Routes - Banker card-requests endpoints
+        - id: transaction-service-banker-card-requests
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/banker/card-requests/**
+          filters:
+            - RewritePath=/api/banker/card-requests/(?<segment>.*), /api/banker/card-requests/${segment}
+            - AuthenticationFilter
+
+        # Transaction Service Routes - Banker transactions endpoints
+        - id: transaction-service-banker-transactions
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/banker/transactions/**
+          filters:
+            - RewritePath=/api/banker/transactions/(?<segment>.*), /api/banker/transactions/${segment}
+            - AuthenticationFilter
+
+# Service URLs
+services:
+  auth:
+    url: http://localhost:8081
+  user:
+    url: http://localhost:8082
+  transaction:
+    url: http://localhost:8083
+
+# Actuator endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    gateway:
+      enabled: true
+    health:
+      show-details: always
+
+# Logging
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    com.api_gateway: DEBUG
